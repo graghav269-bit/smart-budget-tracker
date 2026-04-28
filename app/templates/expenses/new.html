@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Add Expense · Smart Budget{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="d-flex justify-content-between align-items-end mb-3">
+        <div>
+          <h1 class="h4 mb-1">Add expense</h1>
+          <div class="text-muted">Log a new purchase or bill.</div>
+        </div>
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('expenses.list_expenses') }}">Back</a>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <form method="post" action="{{ url_for('expenses.create_expense') }}">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label">Amount</label>
+                <input class="form-control" name="amount" inputmode="decimal" placeholder="25.50" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Date</label>
+                <input class="form-control" type="date" name="spent_on" value="{{ default_date }}" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Category</label>
+                <input class="form-control" name="category" placeholder="Groceries" required />
+              </div>
+              <div class="col-12">
+                <label class="form-label">Description (optional)</label>
+                <input class="form-control" name="description" placeholder="Trader Joe's" />
+              </div>
+            </div>
+            <div class="d-flex gap-2 mt-3">
+              <button class="btn btn-primary" type="submit">Save</button>
+              <a class="btn btn-outline-secondary" href="{{ url_for('expenses.list_expenses') }}">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

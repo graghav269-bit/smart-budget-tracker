@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Budget · Smart Budget{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="d-flex justify-content-between align-items-end mb-3">
+        <div>
+          <h1 class="h4 mb-1">Monthly budget</h1>
+          <div class="text-muted">For {{ year }}-{{ "%02d"|format(month) }}</div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <form method="post" action="{{ url_for('budgets.set_budget_currency') }}" class="d-flex align-items-center gap-2">
+            <label class="visually-hidden" for="budgetCurrencySelect">Budget currency</label>
+            <select
+              id="budgetCurrencySelect"
+              name="currency"
+              class="form-select form-select-sm sb-currency-select"
+              aria-label="Budget currency"
+              onchange="this.form.submit()"
+            >
+              <option value="INR" {% if currency_code == 'INR' %}selected{% endif %}>INR (₹)</option>
+              <option value="USD" {% if currency_code == 'USD' %}selected{% endif %}>USD ($)</option>
+              <option value="EUR" {% if currency_code == 'EUR' %}selected{% endif %}>EUR (€)</option>
+            </select>
+          </form>
+          <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('main.dashboard') }}">Back</a>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <form method="post" action="{{ url_for('budgets.set_budget') }}">
+            <label class="form-label">Budget amount</label>
+            <div class="input-group">
+              <span class="input-group-text">{{ currency_symbol }}</span>
+              <input
+                class="form-control"
+                name="amount"
+                inputmode="decimal"
+                placeholder="1600.00"
+                value="{% if budget %}{{ '%.2f'|format(budget.amount) }}{% endif %}"
+                required
+              />
+            </div>
+            <div class="form-text">
+              You can update this anytime during the month.
+              {% if budget %}
+                Current: {{ currency_symbol }}{{ '%.2f'|format(budget.amount) }}
+              {% endif %}
+            </div>
+            <div class="d-flex gap-2 mt-3">
+              <button class="btn btn-primary" type="submit">Save budget</button>
+              <a class="btn btn-outline-secondary" href="{{ url_for('main.dashboard') }}">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

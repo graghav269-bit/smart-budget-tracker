@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Expenses · Smart Budget{% endblock %}
+
+{% block content %}
+  <div class="d-flex justify-content-between align-items-end mb-3">
+    <div>
+      <h1 class="h4 mb-1">Expenses</h1>
+      <div class="text-muted">Add, edit, and delete your expenses.</div>
+    </div>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('expenses.new_expense') }}">Add expense</a>
+  </div>
+
+  {% if expenses %}
+    <div class="card shadow-sm">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th style="width: 120px;">Date</th>
+              <th style="width: 160px;">Category</th>
+              <th>Description</th>
+              <th class="text-end" style="width: 140px;">Amount</th>
+              <th class="text-end" style="width: 180px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for e in expenses %}
+              <tr>
+                <td class="text-muted">{{ e.spent_on }}</td>
+                <td>{{ e.category }}</td>
+                <td class="text-muted">{{ e.description or "—" }}</td>
+                <td class="text-end fw-semibold">${{ "%.2f"|format(e.amount) }}</td>
+                <td class="text-end">
+                  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('expenses.edit_expense', expense_id=e.id) }}">Edit</a>
+                  <form class="d-inline" method="post" action="{{ url_for('expenses.delete_expense', expense_id=e.id) }}">
+                    <button class="btn btn-outline-danger btn-sm js-confirm" data-confirm="Delete this expense?" type="submit">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted">No expenses yet.</div>
+        <a class="btn btn-primary btn-sm mt-2" href="{{ url_for('expenses.new_expense') }}">Add your first expense</a>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}
+

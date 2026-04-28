@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Settings · Smart Budget{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="d-flex justify-content-between align-items-end mb-3">
+        <div>
+          <h1 class="h4 mb-1">Settings</h1>
+          <div class="text-muted">Personalize your experience</div>
+        </div>
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('main.dashboard') }}">Back</a>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+            <div>
+              <div class="fw-semibold">Theme</div>
+              <div class="text-muted small">Choose light or dark mode</div>
+            </div>
+
+            <div class="sb-setting-control">
+              <label class="visually-hidden" for="themeSelect">Theme</label>
+              <select id="themeSelect" class="form-select form-select-sm sb-setting-select" aria-label="Theme">
+                <option value="light">Light mode</option>
+                <option value="dark">Dark mode</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

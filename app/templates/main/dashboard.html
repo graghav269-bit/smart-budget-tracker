@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Smart Budget{% endblock %}
+
+{% block content %}
+  <div class="sb-layout">
+    <aside class="sb-sidebar">
+      <div class="sb-brand">
+        <div class="sb-logo">SB</div>
+        <div class="sb-brand-text">
+          <div class="sb-brand-title">Smart Budget</div>
+          <div class="sb-brand-subtitle">Finance dashboard</div>
+        </div>
+      </div>
+
+      <nav class="sb-nav">
+        <a class="sb-nav-item active" href="{{ url_for('main.dashboard') }}">
+          <span class="sb-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M10 3H3v7h7V3Zm11 0h-7v11h7V3ZM10 14H3v7h7v-7Zm11 3h-7v4h7v-4Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          Dashboard
+        </a>
+        <a class="sb-nav-item" href="{{ url_for('expenses.list_expenses') }}">
+          <span class="sb-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M7 7h10M7 11h10M7 15h6M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          Transactions
+        </a>
+        <a class="sb-nav-item" href="{{ url_for('budgets.budget_home') }}">
+          <span class="sb-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2v20M17 7H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          Budget
+        </a>
+       
+      </nav>
+
+      <div class="sb-sidebar-footer">
+        <div class="sb-user-chip">
+          <div class="sb-avatar">{{ (current_user.name[:1] if current_user and current_user.is_authenticated else "U")|upper }}</div>
+          <div class="sb-user-meta">
+            <div class="sb-user-name">{{ current_user.name }}</div>
+            <div class="sb-user-sub">Signed in</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="sb-main">
+      <div class="sb-topbar">
+        <div>
+          <div class="sb-page-title">Dashboard</div>
+          <div class="sb-page-subtitle">Month: {{ year }}-{{ "%02d"|format(month) }}</div>
+        </div>
+        <div class="sb-topbar-actions">
+          <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('budgets.budget_home') }}">Set budget</a>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('expenses.new_expense') }}">Add expense</a>
+        </div>
+      </div>
+
+      <div class="sb-cards">
+        <div class="sb-metric sb-metric-indigo">
+          <div class="sb-metric-header">
+            <div class="sb-metric-icon" aria-hidden="true">
+              <span class="sb-emoji-icon" aria-hidden="true">💰</span>
+            </div>
+            <div class="sb-metric-label">Spent this month</div>
+          </div>
+          <div class="sb-metric-value">${{ "%.2f"|format(total_spent) }}</div>
+          <div class="sb-metric-foot text-muted">Tracks all transactions in the current month.</div>
+        </div>
+
+        <div class="sb-metric sb-metric-emerald">
+          <div class="sb-metric-header">
+            <div class="sb-metric-icon" aria-hidden="true">
+              <span class="sb-emoji-icon" aria-hidden="true">📊</span>
+            </div>
+            <div class="sb-metric-label">Monthly budget</div>
+          </div>
+          <div class="sb-metric-value">${{ "%.2f"|format(budget_amount) }}</div>
+          <div class="sb-metric-foot text-muted">
+            {% if budget_amount == 0 %}
+              No budget set for this month.
+            {% else %}
+              Keep your spending aligned with your target.
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="sb-metric sb-metric-slate">
+          <div class="sb-metric-header">
+            <div class="sb-metric-icon" aria-hidden="true">
+              <span class="sb-emoji-icon" aria-hidden="true">✅</span>
+            </div>
+            <div class="sb-metric-label">Remaining</div>
+          </div>
+          <div class="sb-metric-value {% if remaining < 0 %}text-danger{% else %}text-success{% endif %}">
+            ${{ "%.2f"|format(remaining) }}
+          </div>
+          <div class="sb-metric-foot {% if remaining < 0 %}text-danger{% else %}text-muted{% endif %}">
+            {% if remaining < 0 %}Over budget.{% else %}Available for the rest of the month.{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="sb-panels">
+        <div class="sb-panel">
+          <div class="sb-panel-head">
+            <div>
+              <div class="sb-panel-title">Recent transactions</div>
+              <div class="sb-panel-subtitle text-muted">Latest activity in your account</div>
+            </div>
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('expenses.list_expenses') }}">View all</a>
+          </div>
+
+          {% if recent_expenses %}
+            <div class="table-responsive sb-table">
+              <table class="table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th style="width: 120px;">Date</th>
+                    <th style="width: 160px;">Category</th>
+                    <th>Description</th>
+                    <th class="text-end" style="width: 140px;">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for e in recent_expenses %}
+                    <tr>
+                      <td class="text-muted">{{ e.spent_on }}</td>
+                      <td>
+                        {% set c = (e.category or "")|lower %}
+                        <span class="sb-badge
+                          {% if c == 'food' %} sb-badge-food
+                          {% elif c == 'travel' %} sb-badge-travel
+                          {% elif c == 'shopping' %} sb-badge-shopping
+                          {% else %} sb-badge-others
+                          {% endif %}
+                        ">{{ e.category }}</span>
+                      </td>
+                      <td class="text-muted">{{ e.description or "—" }}</td>
+                      <td class="text-end fw-semibold">${{ "%.2f"|format(e.amount) }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="sb-empty">
+              <div class="sb-empty-hero" aria-hidden="true">🧾</div>
+              <div class="sb-empty-title">No expenses yet</div>
+              <div class="sb-empty-sub text-muted">Start tracking your expenses to see insights</div>
+              <a class="btn btn-primary btn-sm mt-2" href="{{ url_for('expenses.new_expense') }}">Add expense</a>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="sb-panel">
+          <div class="sb-panel-head">
+            <div>
+              <div class="sb-panel-title">Spending by category</div>
+              <div class="sb-panel-subtitle text-muted">This month</div>
+            </div>
+          </div>
+
+          {% if category_breakdown %}
+            <div class="px-3 pb-3">
+              <div style="height: 260px;">
+                <canvas id="spendingByCategoryChart"></canvas>
+              </div>
+            </div>
+
+            <div class="sb-breakdown">
+              {% for cat, amt in category_breakdown %}
+                <div class="sb-breakdown-row">
+                  <div class="sb-breakdown-left">
+                    <div class="sb-dot" aria-hidden="true"></div>
+                    <div class="sb-breakdown-cat">{{ cat }}</div>
+                  </div>
+                  <div class="sb-breakdown-amt">${{ "%.2f"|format(amt) }}</div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="sb-empty">
+              <div class="sb-empty-hero" aria-hidden="true">🥧</div>
+              <div class="sb-empty-title">No category data yet</div>
+              <div class="sb-empty-sub text-muted">Start tracking your expenses to see insights</div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script>
+    window.__SB_CATEGORY_BREAKDOWN__ = {{ category_breakdown|tojson }};
+  </script>
+{% endblock %}
